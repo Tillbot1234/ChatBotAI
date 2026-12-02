@@ -106,30 +106,29 @@ loadButton.addEventListener('click',async()=>{
 });
 async function answer(userText){
   const model=await loadModel();
+  // Für das kleine Modell zunächst nur die aktuelle Nachricht verwenden.
+  // So können fehlerhafte frühere Antworten die nächste Antwort nicht beeinflussen.
   const conversation=[
-    {role:'system',content:'Du bist ChatBotAI, ein freundlicher, hilfreicher KI-Assistent. WICHTIG: Antworte immer auf Deutsch, auch wenn die Nachricht in einer anderen Sprache geschrieben ist. Beantworte die aktuelle Frage direkt und passend. Wiederhole nicht einfach frühere Antworten. Schreibe verständlich, natürlich und altersgerecht. Wenn du etwas nicht weißt, sage das ehrlich. Erfinde keine Quellen oder Fakten.'},
-    ...history,
+    {role:'system',content:'Du bist ChatBotAI. Antworte immer auf Deutsch. Beantworte die Frage des Nutzers direkt, klar und in wenigen vollständigen Sätzen. Erfinde keine zusammenhanglosen Wörter und wiederhole keine Satzteile. Wenn du die Frage nicht verstehst, bitte freundlich um Erklärung.'},
     {role:'user',content:userText}
   ];
   const result=await model(conversation,{
-    max_new_tokens:96,
-    do_sample:true,
-    temperature:0.7,
-    top_p:0.9,
-    repetition_penalty:1.12
+    max_new_tokens:120,
+    do_sample:false
   });
   const generated=result?.[0]?.generated_text;
   let reply='';
   if(Array.isArray(generated)){
     const lastMessage=generated[generated.length-1];
     reply=typeof lastMessage?.content==='string'?lastMessage.content:'';
-    history=generated.filter(message=>message.role!=='system').slice(-8);
   }else if(typeof generated==='string'){
     reply=generated.trim();
-    history=[...history,{role:'user',content:userText},{role:'assistant',content:reply}].slice(-8);
+    const marker=reply.lastIndexOf('assistant');
+    if(marker>=0)reply=reply.slice(marker+'assistant'.length).trim();
   }
-  if(!reply.trim())throw new Error('Das Modell hat keine Antwort zurückgegeben.');
-  return reply.trim();
+  reply=reply.replace(/^\s*(ChatBotAI|Assistant)\s*[:：-]?\s*/i,'').trim();
+  if(!reply)throw new Error('Das Modell hat keine Antwort zurückgegeben.');
+  return reply;
 }
 form.addEventListener('submit',async(event)=>{
   event.preventDefault();
