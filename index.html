@@ -73,9 +73,11 @@ async function loadModel(){
   loading=(async()=>{
     try{
       const device=navigator.gpu?'webgpu':'wasm';
+      // q4f16 is optimized for WebGPU; use q4 for the more widely supported WASM path.
+      const dtype=device==='webgpu'?'q4f16':'q4';
       generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
         device,
-        dtype:'q4f16',
+        dtype,
         progress_callback:(progress)=>{
           if(progress.status==='progress'&&progress.file){
             const pct=Number.isFinite(progress.progress)?' '+Math.round(progress.progress)+'%':'';
@@ -92,7 +94,7 @@ async function loadModel(){
     }catch(error){
       generator=null;
       statusEl.textContent='● Laden fehlgeschlagen';
-      loadText.textContent='Das Modell konnte nicht geladen werden. Prüfe Internetverbindung und Browser und versuche es erneut.';
+      loadText.textContent='Laden fehlgeschlagen: '+(error?.message||String(error)).slice(0,220);
       loadButton.disabled=false;
       throw error;
     }finally{loading=null;}
