@@ -12,8 +12,8 @@ header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:
 .brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:1.15rem}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:22px}
 .header-right{display:flex;align-items:center;gap:12px}.role{font-size:.78rem;font-weight:750;letter-spacing:.04em;border:1px solid #8b5cf6;color:#ddd6fe;background:#6d28d922;padding:6px 11px;border-radius:999px}
 main{width:min(980px,calc(100% - 32px));margin:42px auto 32px}.welcome{text-align:center;margin:0 auto 26px}.welcome h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 12px}.welcome p{color:var(--muted);margin:0}
-.chat{border:1px solid var(--line);background:#111a2cdd;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #0005}.chat-top{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.online{color:#86efac;font-size:.82rem}.messages{padding:clamp(16px,4vw,30px);min-height:320px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px}.message{max-width:min(82%,650px);padding:13px 16px;border-radius:18px;overflow-wrap:anywhere;white-space:pre-wrap}.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:5px}.user{background:linear-gradient(135deg,#4f46e5,#7c3aed);align-self:flex-end;border-top-right-radius:5px}.sender{display:block;font-size:.75rem;color:#c7d2fe;margin-bottom:5px;font-weight:700}.composer{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#0b1222;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent)}button{border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;font-weight:700;font:inherit;cursor:pointer}button:hover{filter:brightness(1.12)}button:focus-visible,input:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
-.hint{padding:0 18px 14px;color:var(--muted);font-size:.78rem}
+.chat{border:1px solid var(--line);background:#111a2cdd;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #0005}.chat-top{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.online{color:#86efac;font-size:.82rem}.messages{padding:clamp(16px,4vw,30px);min-height:320px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px}.message{max-width:min(82%,650px);padding:13px 16px;border-radius:18px;overflow-wrap:anywhere;white-space:pre-wrap}.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:5px}.user{background:linear-gradient(135deg,#4f46e5,#7c3aed);align-self:flex-end;border-top-right-radius:5px}.sender{display:block;font-size:.75rem;color:#c7d2fe;margin-bottom:5px;font-weight:700}.composer{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#0b1222;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent)}button{border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;font-weight:700;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible,input:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+.hint{padding:0 18px 14px;color:var(--muted);font-size:.78rem}.loadrow{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.loadrow button{padding:10px 15px}.loadtext{color:var(--muted);font-size:.82rem;flex:1;min-width:180px}
 .admin-card{margin-top:22px;padding:20px;border:1px solid #7046b8;background:linear-gradient(120deg,#241b40,#171d34);border-radius:20px}.admin-card h2{margin:0 0 6px;font-size:1.1rem}.admin-card p{color:var(--muted);margin:0}.admin-tag{display:inline-flex;gap:7px;align-items:center;color:#e9ddff;background:#6d28d933;border:1px solid #8b5cf6;border-radius:9px;padding:4px 9px;font-size:.76rem;font-weight:800;margin-bottom:12px}
 footer{text-align:center;color:#74819b;font-size:.8rem;padding:10px 20px 30px}
 @media(max-width:520px){header{height:64px}.role{font-size:.7rem}.messages{min-height:280px;max-height:52vh}.message{max-width:94%}.composer{padding:12px}.composer button{padding:0 15px}}
@@ -22,22 +22,35 @@ footer{text-align:center;color:#74819b;font-size:.8rem;padding:10px 20px 30px}
 <body>
 <header><div class="brand"><div class="logo" aria-hidden="true">✦</div>ChatBotAI</div><div class="header-right"><span class="role">👑 ADMIN-BEREICH IN PLANUNG</span></div></header>
 <main>
-<section class="welcome"><h1>Hallo! 👋</h1><p>Ich bin ChatBotAI. Schreib mir eine Nachricht zum Ausprobieren.</p></section>
+<section class="welcome"><h1>Hallo! 👋</h1><p>Ich bin ChatBotAI. Schreib mir eine Nachricht – ich versuche, sie mit einem Sprachmodell zu beantworten.</p></section>
 <section class="chat" aria-label="Chat">
-<div class="chat-top"><strong>💬 Chat</strong><span class="online">● Offline-Testmodus</span></div>
+<div class="chat-top"><strong>💬 Chat</strong><span class="online" id="status">● KI noch nicht geladen</span></div>
+<div class="loadrow"><button id="loadButton" type="button">KI laden</button><span class="loadtext" id="loadText">Kostenloses Modell · läuft auf deinem Gerät · erster Download kann mehrere hundert MB groß sein</span></div>
 <div class="messages" id="messages" aria-live="polite">
-<div class="message bot"><span class="sender">ChatBotAI</span>Willkommen! 😊 Ich bin startklar. Du kannst mich zum Beispiel begrüßen, nach meinen Funktionen fragen oder eine einfache Rechenaufgabe stellen.</div>
+<div class="message bot"><span class="sender">ChatBotAI</span>Willkommen! 😊 Lade zuerst das Sprachmodell. Danach kann ich frei formulierte Nachrichten beantworten. Die Antworten kommen direkt von deinem Gerät.</div>
 </div>
-<form class="composer" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Schreibe eine Nachricht …" aria-label="Nachricht" maxlength="1000" required><button type="submit">Senden</button></form>
-<div class="hint">Deine Nachrichten werden in diesem Prototyp nicht an einen Server gesendet.</div>
+<form class="composer" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Schreibe eine Nachricht …" aria-label="Nachricht" maxlength="1200" required><button id="sendButton" type="submit">Senden</button></form>
+<div class="hint">Das Modell wird von Hugging Face heruntergeladen und danach möglichst im Browser zwischengespeichert. Deine Chatnachrichten werden nicht an einen Chat-Server gesendet.</div>
 </section>
-<section class="admin-card"><div class="admin-tag">👑 ADMIN-BEREICH</div><h2>Admin-Dashboard – geplant</h2><p>Hier ergänzen wir später Nutzerverwaltung, Rollen und Einstellungen. Wichtig: Echte Admin-Rechte brauchen eine sichere Anmeldung und serverseitige Prüfung. Dieses Feld ist bisher nur eine Vorschau.</p></section>
+<section class="admin-card"><div class="admin-tag">👑 ADMIN-BEREICH</div><h2>Admin-Dashboard – geplant</h2><p>Hier ergänzen wir später Nutzerverwaltung, Rollen und Einstellungen. Echte Admin-Rechte benötigen eine sichere Anmeldung und serverseitige Prüfung; dieses Feld ist nur eine Vorschau.</p></section>
 </main>
-<footer>ChatBotAI · Kostenloser Prototyp</footer>
-<script>
+<footer>ChatBotAI · Kostenloser Browser-KI-Prototyp</footer>
+<script type="module">
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+env.allowLocalModels = false;
+env.useBrowserCache = true;
+
 const form=document.getElementById('chatForm');
 const input=document.getElementById('chatInput');
-const messages=document.getElementById('messages');
+const messagesEl=document.getElementById('messages');
+const loadButton=document.getElementById('loadButton');
+const loadText=document.getElementById('loadText');
+const statusEl=document.getElementById('status');
+const sendButton=document.getElementById('sendButton');
+let generator=null;
+let loading=null;
+let history=[];
+
 function addMessage(text,kind){
   const bubble=document.createElement('div');
   bubble.className='message '+kind;
@@ -45,34 +58,79 @@ function addMessage(text,kind){
   sender.className='sender';
   sender.textContent=kind==='user'?'Du':'ChatBotAI';
   bubble.append(sender,document.createTextNode(text));
-  messages.appendChild(bubble);
-  messages.scrollTop=messages.scrollHeight;
+  messagesEl.appendChild(bubble);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+  return bubble;
 }
-function getReply(raw){
-  const text=raw.toLocaleLowerCase('de').trim();
-  if(/^(hallo|hi|hey|moin|guten morgen|guten tag|guten abend)\b/.test(text)) return 'Hallo! 👋 Schön, dass du da bist. Was möchtest du machen?';
-  if(text.includes('wer bist')||text.includes('dein name')) return 'Ich bin ChatBotAI – ein selbst gebauter Chatbot-Prototyp. 🤖';
-  if(text.includes('was kannst')||text.includes('hilfe')||text==='help') return 'Im Moment kann ich einfache Begrüßungen erkennen, ein paar Fragen beantworten und kleine Rechenaufgaben lösen. Eine richtige KI-Anbindung ist noch nicht eingebaut.';
-  if(text.includes('witz')) return 'Warum nehmen Geister keinen Aufzug? Weil sie lieber schweben! 👻';
-  if(text.includes('danke')) return 'Gern geschehen! 😊';
-  if(text.includes('uhrzeit')||text.includes('datum')) return 'Ich habe in diesem Offline-Prototyp keinen Zugriff auf eine verlässliche Live-Uhr oder aktuelle Internetdaten.';
-  const math=text.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*([+*/-])\s*(-?\d+(?:[.,]\d+)?)\s*[?]?\s*$/);
-  if(math){
-    const a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2];
-    if(op==='/'&&b===0)return 'Durch null kann man nicht teilen.';
-    const result=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
-    return 'Das Ergebnis ist '+new Intl.NumberFormat('de-DE',{maximumFractionDigits:8}).format(result)+'.';
-  }
-  return 'Das kann ich noch nicht zuverlässig beantworten. Ich bin gerade im kostenlosen Offline-Testmodus und habe noch kein großes KI-Sprachmodell angeschlossen. Probier „Was kannst du?“, „Erzähl einen Witz“ oder eine Rechnung wie „12 * 4“.';
+function setBusy(busy){sendButton.disabled=busy;input.disabled=busy;}
+async function loadModel(){
+  if(generator)return generator;
+  if(loading)return loading;
+  loadButton.disabled=true;
+  statusEl.textContent='● KI wird geladen …';
+  loadText.textContent='Verbinde mit Hugging Face und lade das Modell. Bitte die Seite geöffnet lassen.';
+  loading=(async()=>{
+    try{
+      const device=navigator.gpu?'webgpu':'wasm';
+      generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
+        device,
+        dtype:'q4',
+        progress_callback:(progress)=>{
+          if(progress.status==='progress'&&progress.file){
+            const pct=Number.isFinite(progress.progress)?' '+Math.round(progress.progress)+'%':'';
+            loadText.textContent='Lade '+progress.file+pct;
+          }else if(progress.status==='ready')loadText.textContent='Modell bereit.';
+        }
+      });
+      statusEl.textContent='● KI bereit ('+(device==='webgpu'?'GPU':'CPU')+')';
+      loadText.textContent='Fertig! ChatBotAI kann jetzt antworten.';
+      loadButton.textContent='KI geladen';
+      return generator;
+    }catch(error){
+      generator=null;
+      statusEl.textContent='● Laden fehlgeschlagen';
+      loadText.textContent='Das Modell konnte nicht geladen werden. Prüfe Internetverbindung und Browser und versuche es erneut.';
+      loadButton.disabled=false;
+      throw error;
+    }finally{loading=null;}
+  })();
+  return loading;
 }
-form.addEventListener('submit',function(event){
+loadButton.addEventListener('click',async()=>{
+  try{await loadModel();}
+  catch(error){console.error('Model load error:',error);}
+});
+async function answer(userText){
+  const model=await loadModel();
+  const conversation=[
+    {role:'system',content:'Du bist ChatBotAI, ein freundlicher, hilfreicher KI-Assistent. Antworte standardmäßig auf Deutsch, verständlich und altersgerecht. Wenn du etwas nicht weißt, sage das ehrlich. Erfinde keine Quellen oder Fakten.'},
+    ...history,
+    {role:'user',content:userText}
+  ];
+  const result=await model(conversation,{max_new_tokens:180,temperature:0.7,top_p:0.9,repetition_penalty:1.08});
+  const generated=result?.[0]?.generated_text;
+  let reply=Array.isArray(generated)?generated[generated.length-1]?.content:generated;
+  if(typeof reply!=='string'||!reply.trim())throw new Error('Das Modell hat keine Antwort zurückgegeben.');
+  history.push({role:'user',content:userText},{role:'assistant',content:reply.trim()});
+  history=history.slice(-10);
+  return reply.trim();
+}
+form.addEventListener('submit',async(event)=>{
   event.preventDefault();
   const value=input.value.trim();
   if(!value)return;
   addMessage(value,'user');
   input.value='';
-  window.setTimeout(()=>addMessage(getReply(value),'bot'),250);
-  input.focus();
+  setBusy(true);
+  const thinking=addMessage('Ich denke nach …','bot');
+  try{
+    const reply=await answer(value);
+    thinking.lastChild.textContent=reply;
+    statusEl.textContent='● KI bereit';
+  }catch(error){
+    console.error('Chat error:',error);
+    thinking.lastChild.textContent='Die KI konnte gerade nicht antworten. Prüfe, ob das Modell vollständig geladen ist, und versuche es erneut.';
+  }finally{setBusy(false);input.focus();messagesEl.scrollTop=messagesEl.scrollHeight;}
 });
 </script>
 </body>
