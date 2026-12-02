@@ -16,7 +16,7 @@ main{width:min(980px,calc(100% - 32px));margin:42px auto 32px}.welcome{text-alig
 .hint{padding:0 18px 14px;color:var(--muted);font-size:.78rem}.loadrow{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.loadrow button{padding:10px 15px}.loadtext{color:var(--muted);font-size:.82rem;flex:1;min-width:180px}
 .admin-card{margin-top:22px;padding:20px;border:1px solid #7046b8;background:linear-gradient(120deg,#241b40,#171d34);border-radius:20px}.admin-card h2{margin:0 0 6px;font-size:1.1rem}.admin-card p{color:var(--muted);margin:0}.admin-tag{display:inline-flex;gap:7px;align-items:center;color:#e9ddff;background:#6d28d933;border:1px solid #8b5cf6;border-radius:9px;padding:4px 9px;font-size:.76rem;font-weight:800;margin-bottom:12px}
 footer{text-align:center;color:#74819b;font-size:.8rem;padding:10px 20px 30px}
-@media(max-width:520px){header{height:64px}.role{font-size:.7rem}.messages{min-height:280px;max-height:52vh}.message{max-width:94%}.composer{padding:12px}.composer button{padding:0 15px}}
+@media(max-width:520px){header{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 16px;gap:8px}.header-right{width:100%;justify-content:flex-start}.role{font-size:.68rem;white-space:normal}.main{margin-top:24px}.messages{min-height:280px;max-height:52vh}.message{max-width:94%}.composer{padding:12px}.composer button{padding:0 15px}}
 </style>
 </head>
 <body>
@@ -50,6 +50,8 @@ const sendButton=document.getElementById('sendButton');
 let generator=null;
 let loading=null;
 let history=[];
+input.disabled=true;
+sendButton.disabled=true;
 
 function addMessage(text,kind){
   const bubble=document.createElement('div');
@@ -85,6 +87,8 @@ async function loadModel(){
       statusEl.textContent='● KI bereit ('+(device==='webgpu'?'GPU':'CPU')+')';
       loadText.textContent='Fertig! ChatBotAI kann jetzt antworten.';
       loadButton.textContent='KI geladen';
+      input.disabled=false;
+      sendButton.disabled=false;
       return generator;
     }catch(error){
       generator=null;
@@ -119,6 +123,7 @@ form.addEventListener('submit',async(event)=>{
   event.preventDefault();
   const value=input.value.trim();
   if(!value)return;
+  if(!generator){addMessage('Bitte lade zuerst das Sprachmodell über „KI laden“.','bot');return;}
   addMessage(value,'user');
   input.value='';
   setBusy(true);
