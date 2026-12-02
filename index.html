@@ -6,36 +6,74 @@
 <meta name="theme-color" content="#111827">
 <title>ChatBotAI</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1d2942;--line:#2b3854;--text:#f4f6ff;--muted:#aab5cc;--accent:#818cf8;--accent2:#a78bfa}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1d2942;--line:#2b3854;--text:#f4f6ff;--muted:#aab5cc;--accent:#818cf8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#24235a 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,64px);background:#0b1020cc;position:sticky;top:0;backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:1.15rem}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:22px}
 .header-right{display:flex;align-items:center;gap:12px}.role{font-size:.78rem;font-weight:750;letter-spacing:.04em;border:1px solid #8b5cf6;color:#ddd6fe;background:#6d28d922;padding:6px 11px;border-radius:999px}
-main{width:min(980px,calc(100% - 32px));margin:48px auto 32px}.welcome{text-align:center;margin:0 auto 30px}.welcome h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 12px}.welcome p{color:var(--muted);margin:0}
-.chat{border:1px solid var(--line);background:#111a2cdd;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #0005}.chat-top{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.online{color:#86efac;font-size:.82rem}.messages{padding:clamp(16px,4vw,30px);min-height:330px;display:flex;flex-direction:column;gap:18px}.message{max-width:min(78%,620px);padding:14px 17px;border-radius:18px}.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start}.user{background:linear-gradient(135deg,#4f46e5,#7c3aed);align-self:flex-end}.sender{display:block;font-size:.75rem;color:#c7d2fe;margin-bottom:5px;font-weight:700}.composer{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#0b1222;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent)}button{border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;font-weight:700;font:inherit;cursor:pointer}button:hover{filter:brightness(1.12)}
+main{width:min(980px,calc(100% - 32px));margin:42px auto 32px}.welcome{text-align:center;margin:0 auto 26px}.welcome h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 12px}.welcome p{color:var(--muted);margin:0}
+.chat{border:1px solid var(--line);background:#111a2cdd;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #0005}.chat-top{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.online{color:#86efac;font-size:.82rem}.messages{padding:clamp(16px,4vw,30px);min-height:320px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px}.message{max-width:min(82%,650px);padding:13px 16px;border-radius:18px;overflow-wrap:anywhere;white-space:pre-wrap}.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:5px}.user{background:linear-gradient(135deg,#4f46e5,#7c3aed);align-self:flex-end;border-top-right-radius:5px}.sender{display:block;font-size:.75rem;color:#c7d2fe;margin-bottom:5px;font-weight:700}.composer{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#0b1222;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--accent)}button{border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;font-weight:700;font:inherit;cursor:pointer}button:hover{filter:brightness(1.12)}button:focus-visible,input:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+.hint{padding:0 18px 14px;color:var(--muted);font-size:.78rem}
 .admin-card{margin-top:22px;padding:20px;border:1px solid #7046b8;background:linear-gradient(120deg,#241b40,#171d34);border-radius:20px}.admin-card h2{margin:0 0 6px;font-size:1.1rem}.admin-card p{color:var(--muted);margin:0}.admin-tag{display:inline-flex;gap:7px;align-items:center;color:#e9ddff;background:#6d28d933;border:1px solid #8b5cf6;border-radius:9px;padding:4px 9px;font-size:.76rem;font-weight:800;margin-bottom:12px}
 footer{text-align:center;color:#74819b;font-size:.8rem;padding:10px 20px 30px}
-@media(max-width:520px){header{height:64px}.role{font-size:.7rem}.messages{min-height:290px}.message{max-width:92%}.composer{padding:12px}.composer button{padding:0 15px}}
+@media(max-width:520px){header{height:64px}.role{font-size:.7rem}.messages{min-height:280px;max-height:52vh}.message{max-width:94%}.composer{padding:12px}.composer button{padding:0 15px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">✦</div>ChatBotAI</div><div class="header-right"><span class="role">👑 ADMIN DESIGN</span></div></header>
+<header><div class="brand"><div class="logo" aria-hidden="true">✦</div>ChatBotAI</div><div class="header-right"><span class="role">👑 ADMIN-BEREICH IN PLANUNG</span></div></header>
 <main>
-<section class="welcome"><h1>Hallo! 👋</h1><p>Ich bin ChatBotAI. Was möchtest du heute wissen?</p></section>
-<section class="chat" aria-label="Chat-Vorschau">
-<div class="chat-top"><strong>💬 Neuer Chat</strong><span class="online">● Oberfläche bereit</span></div>
-<div class="messages" id="messages">
-<div class="message bot"><span class="sender">ChatBotAI</span>Willkommen! Ich bin dein persönlicher KI-Chatbot. Wie kann ich dir helfen?</div>
-<div class="message user"><span class="sender">Du</span>Was kannst du?</div>
-<div class="message bot"><span class="sender">ChatBotAI</span>Diese Vorschau zeigt das Design. Die eigentliche KI-Anbindung bauen wir als nächsten Schritt ein. ✨</div>
+<section class="welcome"><h1>Hallo! 👋</h1><p>Ich bin ChatBotAI. Schreib mir eine Nachricht zum Ausprobieren.</p></section>
+<section class="chat" aria-label="Chat">
+<div class="chat-top"><strong>💬 Chat</strong><span class="online">● Offline-Testmodus</span></div>
+<div class="messages" id="messages" aria-live="polite">
+<div class="message bot"><span class="sender">ChatBotAI</span>Willkommen! 😊 Ich bin startklar. Du kannst mich zum Beispiel begrüßen, nach meinen Funktionen fragen oder eine einfache Rechenaufgabe stellen.</div>
 </div>
-<form class="composer" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Schreibe eine Nachricht …" aria-label="Nachricht"><button type="submit">Senden</button></form>
+<form class="composer" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Schreibe eine Nachricht …" aria-label="Nachricht" maxlength="1000" required><button type="submit">Senden</button></form>
+<div class="hint">Deine Nachrichten werden in diesem Prototyp nicht an einen Server gesendet.</div>
 </section>
-<section class="admin-card"><div class="admin-tag">👑 ADMIN-BEREICH</div><h2>Admin-Dashboard</h2><p>Hier kommen später Nutzerverwaltung, Rollen und App-Einstellungen hin. Admin-Rechte werden vor dem Einsatz sicher auf dem Server geprüft – ein Badge allein verleiht keine Rechte.</p></section>
+<section class="admin-card"><div class="admin-tag">👑 ADMIN-BEREICH</div><h2>Admin-Dashboard – geplant</h2><p>Hier ergänzen wir später Nutzerverwaltung, Rollen und Einstellungen. Wichtig: Echte Admin-Rechte brauchen eine sichere Anmeldung und serverseitige Prüfung. Dieses Feld ist bisher nur eine Vorschau.</p></section>
 </main>
-<footer>ChatBotAI · Design-Prototyp · Kostenloses Projekt</footer>
+<footer>ChatBotAI · Kostenloser Prototyp</footer>
 <script>
-document.getElementById('chatForm').addEventListener('submit',function(e){e.preventDefault();const input=document.getElementById('chatInput');const value=input.value.trim();if(!value)return;const msg=document.createElement('div');msg.className='message user';const sender=document.createElement('span');sender.className='sender';sender.textContent='Du';msg.append(sender,document.createTextNode(value));document.getElementById('messages').append(msg);input.value='';});
+const form=document.getElementById('chatForm');
+const input=document.getElementById('chatInput');
+const messages=document.getElementById('messages');
+function addMessage(text,kind){
+  const bubble=document.createElement('div');
+  bubble.className='message '+kind;
+  const sender=document.createElement('span');
+  sender.className='sender';
+  sender.textContent=kind==='user'?'Du':'ChatBotAI';
+  bubble.append(sender,document.createTextNode(text));
+  messages.appendChild(bubble);
+  messages.scrollTop=messages.scrollHeight;
+}
+function getReply(raw){
+  const text=raw.toLocaleLowerCase('de').trim();
+  if(/^(hallo|hi|hey|moin|guten morgen|guten tag|guten abend)\b/.test(text)) return 'Hallo! 👋 Schön, dass du da bist. Was möchtest du machen?';
+  if(text.includes('wer bist')||text.includes('dein name')) return 'Ich bin ChatBotAI – ein selbst gebauter Chatbot-Prototyp. 🤖';
+  if(text.includes('was kannst')||text.includes('hilfe')||text==='help') return 'Im Moment kann ich einfache Begrüßungen erkennen, ein paar Fragen beantworten und kleine Rechenaufgaben lösen. Eine richtige KI-Anbindung ist noch nicht eingebaut.';
+  if(text.includes('witz')) return 'Warum nehmen Geister keinen Aufzug? Weil sie lieber schweben! 👻';
+  if(text.includes('danke')) return 'Gern geschehen! 😊';
+  if(text.includes('uhrzeit')||text.includes('datum')) return 'Ich habe in diesem Offline-Prototyp keinen Zugriff auf eine verlässliche Live-Uhr oder aktuelle Internetdaten.';
+  const math=text.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*([+*/-])\s*(-?\d+(?:[.,]\d+)?)\s*[?]?\s*$/);
+  if(math){
+    const a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2];
+    if(op==='/'&&b===0)return 'Durch null kann man nicht teilen.';
+    const result=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
+    return 'Das Ergebnis ist '+new Intl.NumberFormat('de-DE',{maximumFractionDigits:8}).format(result)+'.';
+  }
+  return 'Das kann ich noch nicht zuverlässig beantworten. Ich bin gerade im kostenlosen Offline-Testmodus und habe noch kein großes KI-Sprachmodell angeschlossen. Probier „Was kannst du?“, „Erzähl einen Witz“ oder eine Rechnung wie „12 * 4“.';
+}
+form.addEventListener('submit',function(event){
+  event.preventDefault();
+  const value=input.value.trim();
+  if(!value)return;
+  addMessage(value,'user');
+  input.value='';
+  window.setTimeout(()=>addMessage(getReply(value),'bot'),250);
+  input.focus();
+});
 </script>
 </body>
 </html>
