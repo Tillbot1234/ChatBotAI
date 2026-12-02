@@ -72,7 +72,7 @@ async function loadModel(){
   loading=(async()=>{
     try{
       const device=navigator.gpu?'webgpu':'wasm';
-      generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
+      generator=await pipeline('text-generation','onnx-community/SmolLM2-135M-Instruct-ONNX-GQA',{
         device,
         dtype:'q4',
         progress_callback:(progress)=>{
@@ -107,7 +107,7 @@ async function answer(userText){
     ...history,
     {role:'user',content:userText}
   ];
-  const result=await model(conversation,{max_new_tokens:96,temperature:0.7,top_p:0.9,repetition_penalty:1.08});
+  const result=await model(conversation,{max_new_tokens:48,temperature:0.7,top_p:0.9,repetition_penalty:1.08});
   const generated=result?.[0]?.generated_text;
   let reply=Array.isArray(generated)?generated[generated.length-1]?.content:generated;
   if(typeof reply!=='string'||!reply.trim())throw new Error('Das Modell hat keine Antwort zurückgegeben.');
