@@ -74,7 +74,7 @@ async function loadModel(){
   loading=(async()=>{
     try{
       const device=navigator.gpu?'webgpu':'wasm';
-      generator=await pipeline('text-generation','onnx-community/SmolLM2-135M-Instruct-ONNX-GQA',{
+      generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
         device,
         dtype:'q4f16',
         progress_callback:(progress)=>{
@@ -107,16 +107,28 @@ loadButton.addEventListener('click',async()=>{
 async function answer(userText){
   const model=await loadModel();
   const conversation=[
-    {role:'system',content:'Du bist ChatBotAI, ein freundlicher, hilfreicher KI-Assistent. Antworte standardmäßig auf Deutsch, verständlich und altersgerecht. Wenn du etwas nicht weißt, sage das ehrlich. Erfinde keine Quellen oder Fakten.'},
+    {role:'system',content:'Du bist ChatBotAI, ein freundlicher, hilfreicher KI-Assistent. WICHTIG: Antworte immer auf Deutsch, auch wenn die Nachricht in einer anderen Sprache geschrieben ist. Beantworte die aktuelle Frage direkt und passend. Wiederhole nicht einfach frühere Antworten. Schreibe verständlich, natürlich und altersgerecht. Wenn du etwas nicht weißt, sage das ehrlich. Erfinde keine Quellen oder Fakten.'},
     ...history,
     {role:'user',content:userText}
   ];
-  const result=await model(conversation,{max_new_tokens:48,temperature:0.7,top_p:0.9,repetition_penalty:1.08});
+  const result=await model(conversation,{
+    max_new_tokens:96,
+    do_sample:true,
+    temperature:0.7,
+    top_p:0.9,
+    repetition_penalty:1.12
+  });
   const generated=result?.[0]?.generated_text;
-  let reply=Array.isArray(generated)?generated[generated.length-1]?.content:generated;
-  if(typeof reply!=='string'||!reply.trim())throw new Error('Das Modell hat keine Antwort zurückgegeben.');
-  history.push({role:'user',content:userText},{role:'assistant',content:reply.trim()});
-  history=history.slice(-6);
+  let reply='';
+  if(Array.isArray(generated)){
+    const lastMessage=generated[generated.length-1];
+    reply=typeof lastMessage?.content==='string'?lastMessage.content:'';
+    history=generated.filter(message=>message.role!=='system').slice(-8);
+  }else if(typeof generated==='string'){
+    reply=generated.trim();
+    history=[...history,{role:'user',content:userText},{role:'assistant',content:reply}].slice(-8);
+  }
+  if(!reply.trim())throw new Error('Das Modell hat keine Antwort zurückgegeben.');
   return reply.trim();
 }
 form.addEventListener('submit',async(event)=>{
