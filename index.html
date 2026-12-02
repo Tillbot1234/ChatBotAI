@@ -74,7 +74,7 @@ async function loadModel(){
       const device=navigator.gpu?'webgpu':'wasm';
       generator=await pipeline('text-generation','onnx-community/SmolLM2-135M-Instruct-ONNX-GQA',{
         device,
-        dtype:'q4',
+        dtype:'q4f16',
         progress_callback:(progress)=>{
           if(progress.status==='progress'&&progress.file){
             const pct=Number.isFinite(progress.progress)?' '+Math.round(progress.progress)+'%':'';
@@ -129,7 +129,7 @@ form.addEventListener('submit',async(event)=>{
     statusEl.textContent='● KI bereit';
   }catch(error){
     console.error('Chat error:',error);
-    thinking.lastChild.textContent='Die KI konnte gerade nicht antworten. Prüfe, ob das Modell vollständig geladen ist, und versuche es erneut.';
+    thinking.lastChild.textContent='Fehler: '+(error?.message||String(error)).slice(0,240);
   }finally{setBusy(false);input.focus();messagesEl.scrollTop=messagesEl.scrollHeight;}
 });
 </script>
