@@ -71,26 +71,48 @@ async function loadModel(){
   statusEl.textContent='● KI wird geladen …';
   loadText.textContent='Verbinde mit Hugging Face und lade das Modell. Bitte die Seite geöffnet lassen.';
   loading=(async()=>{
+    const attempts=navigator.gpu
+      ? [{device:'webgpu',dtype:'q4f16'},{device:'wasm',dtype:'q4'}]
+      : [{device:'wasm',dtype:'q4'}];
+    let lastError=null;
     try{
-      const device=navigator.gpu?'webgpu':'wasm';
-      // q4f16 is optimized for WebGPU; use q4 for the more widely supported WASM path.
-      const dtype=device==='webgpu'?'q4f16':'q4';
-      generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
-        device,
-        dtype,
-        progress_callback:(progress)=>{
-          if(progress.status==='progress'&&progress.file){
-            const pct=Number.isFinite(progress.progress)?' '+Math.round(progress.progress)+'%':'';
-            loadText.textContent='Lade '+progress.file+pct;
-          }else if(progress.status==='ready')loadText.textContent='Modell bereit.';
+      for(let i=0;i<attempts.length;i++){
+        const config=attempts[i];
+        try{
+          statusEl.textContent='● KI wird geladen …';
+          loadText.textContent=config.device==='webgpu'
+            ? 'Lade Modell für die Grafikkarte …'
+            : 'Lade Modell im Kompatibilitätsmodus (CPU) …';
+          const candidate=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
+            device:config.device,
+            dtype:config.dtype,
+            progress_callback:(progress)=>{
+              if(progress.status==='progress'&&progress.file){
+                const pct=Number.isFinite(progress.progress)?' '+Math.round(progress.progress)+'%':'';
+                loadText.textContent='Lade '+progress.file+pct;
+              }else if(progress.status==='ready'){
+                loadText.textContent='Modell geladen – initialisiere die KI …';
+              }
+            }
+          });
+          generator=candidate;
+          statusEl.textContent='● KI bereit ('+(config.device==='webgpu'?'GPU':'CPU')+')';
+          loadText.textContent='Fertig! ChatBotAI kann jetzt antworten.';
+          loadButton.textContent='KI geladen';
+          input.disabled=false;
+          sendButton.disabled=false;
+          return generator;
+        }catch(error){
+          lastError=error;
+          console.warn('Model loading attempt failed:',config.device,error);
+          generator=null;
+          if(i<attempts.length-1){
+            statusEl.textContent='● Wechsle auf Kompatibilitätsmodus …';
+            loadText.textContent='Grafikmodus nicht verfügbar. Ich versuche automatisch den CPU-Modus …';
+          }
         }
-      });
-      statusEl.textContent='● KI bereit ('+(device==='webgpu'?'GPU':'CPU')+')';
-      loadText.textContent='Fertig! ChatBotAI kann jetzt antworten.';
-      loadButton.textContent='KI geladen';
-      input.disabled=false;
-      sendButton.disabled=false;
-      return generator;
+      }
+      throw lastError||new Error('Das Modell konnte nicht gestartet werden.');
     }catch(error){
       generator=null;
       statusEl.textContent='● Laden fehlgeschlagen';
