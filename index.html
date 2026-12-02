@@ -106,15 +106,16 @@ loadButton.addEventListener('click',async()=>{
 });
 async function answer(userText){
   const model=await loadModel();
-  // Für das kleine Modell zunächst nur die aktuelle Nachricht verwenden.
-  // So können fehlerhafte frühere Antworten die nächste Antwort nicht beeinflussen.
   const conversation=[
-    {role:'system',content:'Du bist ChatBotAI. Antworte immer auf Deutsch. Beantworte die Frage des Nutzers direkt, klar und in wenigen vollständigen Sätzen. Erfinde keine zusammenhanglosen Wörter und wiederhole keine Satzteile. Wenn du die Frage nicht verstehst, bitte freundlich um Erklärung.'},
+    {role:'system',content:'Du bist ChatBotAI, ein freundlicher, hilfreicher KI-Assistent. Antworte standardmäßig auf Deutsch, verständlich und altersgerecht. Wenn du etwas nicht weißt, sage das ehrlich. Erfinde keine Quellen oder Fakten.'},
     {role:'user',content:userText}
   ];
   const result=await model(conversation,{
-    max_new_tokens:120,
-    do_sample:false
+    max_new_tokens:96,
+    do_sample:true,
+    temperature:0.7,
+    top_p:0.9,
+    repetition_penalty:1.08
   });
   const generated=result?.[0]?.generated_text;
   let reply='';
@@ -126,9 +127,8 @@ async function answer(userText){
     const marker=reply.lastIndexOf('assistant');
     if(marker>=0)reply=reply.slice(marker+'assistant'.length).trim();
   }
-  reply=reply.replace(/^\s*(ChatBotAI|Assistant)\s*[:：-]?\s*/i,'').trim();
-  if(!reply)throw new Error('Das Modell hat keine Antwort zurückgegeben.');
-  return reply;
+  if(!reply.trim())throw new Error('Das Modell hat keine Antwort zurückgegeben.');
+  return reply.trim();
 }
 form.addEventListener('submit',async(event)=>{
   event.preventDefault();
