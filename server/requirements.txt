@@ -1,0 +1,5 @@
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
+transformers>=4.45,<5
+torch>=2.2
+safetensors>=0.4
