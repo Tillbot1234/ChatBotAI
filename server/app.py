@@ -1,64 +1,106 @@
 import os
-from fastapi import FastAPI
+import threading
+import urllib.request
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from transformers import AutoTokenizer, AutoModelForCausalLM
-import torch
+from llama_cpp import Llama
 
-MODEL_ID = os.getenv("MODEL_ID", "Qwen/Qwen2.5-0.5B-Instruct")
+MODEL_URL = os.getenv(
+    "MODEL_URL",
+    "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+)
+MODEL_PATH = Path(os.getenv("MODEL_PATH", "/tmp/chatbotai-model.gguf"))
+MODEL_NAME = "SmolLM2-135M-Instruct-Q4_K_M"
+llm = None
+generation_lock = threading.Lock()
+
 app = FastAPI(title="ChatBotAI Server")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # For public demo; restrict to your site domain for production.
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
-tokenizer = None
-model = None
+
+def ensure_model_file():
+    if MODEL_PATH.exists() and MODEL_PATH.stat().st_size > 50_000_000:
+        return
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = MODEL_PATH.with_suffix(".download")
+    request = urllib.request.Request(
+        MODEL_URL,
+        headers={"User-Agent": "ChatBotAI/1.0"},
+    )
+    with urllib.request.urlopen(request, timeout=180) as response:
+        with open(temporary_path, "wb") as output:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+    temporary_path.replace(MODEL_PATH)
+
 
 @app.on_event("startup")
 def load_model():
-    global tokenizer, model
-    # Keep CPU thread usage modest on the small free hosting instance.
-    torch.set_num_threads(max(1, min(2, os.cpu_count() or 1)))
-    try:
-        torch.set_num_interop_threads(1)
-    except RuntimeError:
-        pass
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID,
-        torch_dtype=torch.float32,
-        low_cpu_mem_usage=True,
+    global llm
+    ensure_model_file()
+    llm = Llama(
+        model_path=str(MODEL_PATH),
+        n_ctx=1024,
+        n_threads=max(1, min(2, os.cpu_count() or 1)),
+        n_batch=128,
+        use_mmap=True,
+        use_mlock=False,
+        verbose=False,
+        chat_format="chatml",
     )
-    model.eval()
+
 
 class ChatRequest(BaseModel):
     messages: list[dict[str, str]]
 
+
 @app.get("/health")
 def health():
-    return {"ok": True, "model": MODEL_ID, "ready": model is not None}
+    return {"ok": True, "model": MODEL_NAME, "ready": llm is not None}
+
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-    conversation = [{"role": "system", "content": "Du bist ChatBotAI, ein hilfreicher, freundlicher KI-Assistent. Antworte auf Deutsch, verständlich und direkt."}]
-    for item in request.messages[-6:]:
+    if llm is None:
+        raise HTTPException(status_code=503, detail="Das KI-Modell wird noch geladen.")
+    conversation = [
+        {
+            "role": "system",
+            "content": (
+                "Du bist ChatBotAI, ein hilfreicher und freundlicher Assistent. "
+                "Antworte standardmäßig auf Deutsch, verständlich und direkt. "
+                "Halte Antworten bei einfachen Fragen kurz."
+            ),
+        }
+    ]
+    for item in request.messages[-4:]:
         role = item.get("role", "")
         content = item.get("content", "")
         if role in ("user", "assistant") and content:
-            conversation.append({"role": role, "content": content[:2000]})
-    prompt = tokenizer.apply_chat_template(conversation, tokenize=False, add_generation_prompt=True)
-    inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=2048)
-    with torch.inference_mode():
-        output = model.generate(
-            **inputs,
-            max_new_tokens=96,
-            do_sample=False,
-            use_cache=True,
-            pad_token_id=tokenizer.eos_token_id,
-        )
-    answer = tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
-    return {"reply": answer}
+            conversation.append({"role": role, "content": content[:1200]})
+
+    try:
+        with generation_lock:
+            result = llm.create_chat_completion(
+                messages=conversation,
+                max_tokens=96,
+                temperature=0.65,
+                top_p=0.9,
+                repeat_penalty=1.12,
+            )
+        answer = result["choices"][0]["message"]["content"].strip()
+        return {"reply": answer or "Kannst du das bitte anders formulieren?"}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Antwort konnte nicht erzeugt werden: {exc}")
