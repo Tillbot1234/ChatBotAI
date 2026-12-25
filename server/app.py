@@ -10,10 +10,10 @@ from llama_cpp import Llama
 
 MODEL_URL = os.getenv(
     "MODEL_URL",
-    "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q2_K.gguf",
 )
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "/tmp/chatbotai-model.gguf"))
-MODEL_NAME = "SmolLM2-135M-Instruct-Q4_K_M"
+MODEL_NAME = "Qwen3-0.6B-Q2_K"
 llm = None
 generation_lock = threading.Lock()
 
@@ -52,9 +52,9 @@ def load_model():
     ensure_model_file()
     llm = Llama(
         model_path=str(MODEL_PATH),
-        n_ctx=1024,
+        n_ctx=512,
         n_threads=max(1, min(2, os.cpu_count() or 1)),
-        n_batch=128,
+        n_batch=32,
         use_mmap=True,
         use_mlock=False,
         verbose=False,
@@ -80,8 +80,9 @@ def chat(request: ChatRequest):
             "role": "system",
             "content": (
                 "Du bist ChatBotAI, ein hilfreicher und freundlicher Assistent. "
-                "Antworte standardmäßig auf Deutsch, verständlich und direkt. "
-                "Halte Antworten bei einfachen Fragen kurz."
+                "Antworte immer auf Deutsch, verständlich und direkt. "
+                "Beantworte die letzte Nutzerfrage konkret. Erfinde keine Wörter. "
+                "Gib keine internen Gedankengänge aus. Halte Antworten kurz und natürlich."
             ),
         }
     ]
@@ -95,12 +96,16 @@ def chat(request: ChatRequest):
         with generation_lock:
             result = llm.create_chat_completion(
                 messages=conversation,
-                max_tokens=96,
+                max_tokens=128,
                 temperature=0.65,
                 top_p=0.9,
                 repeat_penalty=1.12,
             )
         answer = result["choices"][0]["message"]["content"].strip()
+        if "</think>" in answer:
+            answer = answer.rsplit("</think>", 1)[-1].strip()
+        if answer.startswith("<think>"):
+            answer = ""
         return {"reply": answer or "Kannst du das bitte anders formulieren?"}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Antwort konnte nicht erzeugt werden: {exc}")
