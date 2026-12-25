@@ -50,6 +50,8 @@ def ensure_model_file():
 def load_model():
     global llm
     ensure_model_file()
+    # Let llama.cpp read the Qwen3 chat template from the GGUF metadata.
+    # Forcing ChatML here breaks Qwen3's expected prompt format.
     llm = Llama(
         model_path=str(MODEL_PATH),
         n_ctx=512,
@@ -58,7 +60,6 @@ def load_model():
         use_mmap=True,
         use_mlock=False,
         verbose=False,
-        chat_format="chatml",
     )
 
 
@@ -96,7 +97,7 @@ def chat(request: ChatRequest):
         with generation_lock:
             result = llm.create_chat_completion(
                 messages=conversation,
-                max_tokens=128,
+                max_tokens=96,
                 temperature=0.65,
                 top_p=0.9,
                 repeat_penalty=1.12,
